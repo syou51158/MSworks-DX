@@ -10,6 +10,8 @@ import Expenses from "@/pages/Expenses"
 import Projects from "@/pages/Projects"
 import AdminDashboard from "@/pages/AdminDashboard"
 
+import { useUserRole } from "@/hooks/useUserRole"
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<boolean | null>(null)
 
@@ -38,6 +40,18 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { role, loading } = useUserRole()
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+
+  if (role !== 'admin') {
+    return <Navigate to="/" replace />
+  }
+
+  return <>{children}</>
+}
+
 function App() {
   return (
     <Router>
@@ -45,7 +59,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route
-          path="/" element={
+          path="/"
+          element={
             <ProtectedRoute>
               <Dashboard />
             </ProtectedRoute>
@@ -56,7 +71,13 @@ function App() {
         <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
         <Route path="/expenses" element={<ProtectedRoute><Expenses /></ProtectedRoute>} />
         <Route path="/projects" element={<ProtectedRoute><Projects /></ProtectedRoute>} />
-        <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+        <Route path="/admin" element={
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          </ProtectedRoute>
+        } />
       </Routes>
     </Router>
   )
